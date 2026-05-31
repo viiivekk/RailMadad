@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rail Madad AI — Staff Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rail-blue: #1a2744;
+    --rail-orange: #f97316;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header {
+    background: var(--rail-blue);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+  }
+
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo-icon { width: 36px; height: 36px; background: var(--rail-orange); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .logo-text { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; color: #fff; }
+  .logo-text span { color: var(--rail-orange); }
+
+  .user-badge {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.1);
+    padding: 0.4rem 0.9rem;
+    border-radius: 99px;
+    color: #fff;
+    font-size: 0.88rem;
+  }
+
+  .logout-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.7);
+    padding: 0.35rem 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .logout-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+  /* Login Screen */
+  #login-screen {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .login-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.1);
+  }
+
+  .login-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .login-card h2 { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; margin-bottom: 0.4rem; }
+  .login-card p  { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.8rem; }
+
+  .form-group { margin-bottom: 1.2rem; }
+
+  label { display: block; font-size: 0.87rem; font-weight: 500; margin-bottom: 0.4rem; }
+
+  input {
+    width: 100%; padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+    outline: none; transition: border-color 0.2s;
+    background: #fafafa;
+  }
+
+  input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.12); background: #fff; }
+
+  .btn {
+    width: 100%; padding: 0.8rem;
+    border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+
+  .btn-staff { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; box-shadow: 0 4px 14px rgba(59,130,246,0.3); }
+  .btn-staff:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(59,130,246,0.4); }
+
+  .error-msg {
+    background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;
+    padding: 0.7rem 1rem; border-radius: 8px; font-size: 0.88rem;
+    margin-bottom: 1rem; display: none;
+  }
+
+  .demo-creds {
+    margin-top: 1.2rem;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    font-size: 0.82rem;
+  }
+
+  .demo-creds strong { display: block; margin-bottom: 0.5rem; color: var(--muted); }
+  .demo-creds code { background: #e2e8f0; padding: 0.1rem 0.4rem; border-radius: 4px; }
+
+  /* Dashboard */
+  #dashboard-screen { display: none; padding: 2rem; }
+
+  .dash-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
+  }
+
+  .dash-title { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; }
+  .dept-badge {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: #fff; padding: 0.35rem 1rem; border-radius: 99px; font-size: 0.85rem; font-weight: 600;
+  }
+
+  .refresh-btn {
+    background: var(--card); border: 1.5px solid var(--border);
+    padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500;
+    color: var(--muted); transition: all 0.2s;
+  }
+
+  .refresh-btn:hover { border-color: #3b82f6; color: #3b82f6; }
+
+  .complaint-grid { display: grid; gap: 1rem; }
+
+  .complaint-card {
+    background: var(--card);
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    padding: 1.2rem 1.5rem;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+
+  .complaint-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); transform: translateY(-1px); }
+
+  .complaint-card.priority-High  { border-left: 4px solid #ef4444; }
+  .complaint-card.priority-Medium{ border-left: 4px solid #f59e0b; }
+  .complaint-card.priority-Low   { border-left: 4px solid #10b981; }
+
+  .card-top {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 0.75rem;
+  }
+
+  .crn { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; }
+
+  .badge {
+    padding: 0.22rem 0.65rem; border-radius: 99px; font-size: 0.78rem; font-weight: 600;
+  }
+
+  .badge-high   { background: #fee2e2; color: #991b1b; }
+  .badge-medium { background: #fef3c7; color: #92400e; }
+  .badge-low    { background: #d1fae5; color: #065f46; }
+  .badge-pending   { background: #fef9c3; color: #854d0e; }
+  .badge-assigned  { background: #dbeafe; color: #1e40af; }
+  .badge-progress  { background: #ffedd5; color: #9a3412; }
+  .badge-resolved  { background: #dcfce7; color: #166534; }
+
+  .complaint-text { font-size: 0.92rem; line-height: 1.6; color: var(--text); margin-bottom: 0.75rem; }
+
+  .card-meta {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem;
+  }
+
+  .card-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+  .action-btn {
+    padding: 0.5rem 1rem; border: none; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+
+  .action-btn:hover { transform: translateY(-1px); }
+
+  .btn-acknowledge { background: #dbeafe; color: #1e40af; }
+  .btn-acknowledge:hover { background: #bfdbfe; }
+
+  .btn-resolve { background: #dcfce7; color: #166534; }
+  .btn-resolve:hover { background: #bbf7d0; }
+
+  .resolve-form { margin-top: 0.75rem; display: none; }
+
+  .resolve-form textarea {
+    width: 100%; padding: 0.65rem 0.9rem;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+    resize: vertical; min-height: 80px; outline: none;
+    margin-bottom: 0.5rem;
+  }
+
+  .resolve-form textarea:focus { border-color: var(--success); }
+
+  .resolve-submit {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff; border: none; padding: 0.55rem 1.2rem;
+    border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .empty-state {
+    text-align: center; padding: 4rem 2rem;
+    color: var(--muted);
+  }
+
+  .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--text); }
+
+  .loading { text-align: center; padding: 3rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="/" class="logo">
+    <div class="logo-icon">🚂</div>
+    <div class="logo-text">Rail<span>Madad</span> AI</div>
+  </a>
+  <div style="display:flex;align-items:center;gap:1rem">
+    <div class="user-badge" id="user-badge" style="display:none">
+      👷 <span id="user-name-display"></span>
+    </div>
+    <button class="logout-btn" id="logout-btn" style="display:none" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-icon">👷</div>
+    <h2>Staff Login</h2>
+    <p>Access your assigned complaint queue</p>
+
+    <div class="error-msg" id="login-error"></div>
+
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="text" id="email" placeholder="yourname@railmadad.in" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+
+    <button class="btn btn-staff" onclick="doLogin()">Sign In to Dashboard</button>
+
+    <div class="demo-creds">
+      <strong>🔑 Demo Credentials</strong>
+      <div>Cleaning: <code>cleaning@railmadad.in</code> / <code>staff123</code></div>
+      <div>Security: <code>security@railmadad.in</code> / <code>staff123</code></div>
+      <div>Electrical: <code>electrical@railmadad.in</code> / <code>staff123</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard-screen">
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">My Task Queue</div>
+      <div style="color:var(--muted);font-size:0.88rem;margin-top:2px">Complaints assigned to your department</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.75rem">
+      <span class="dept-badge" id="dept-badge"></span>
+      <button class="refresh-btn" onclick="loadTasks()">⟳ Refresh</button>
+    </div>
+  </div>
+
+  <div id="tasks-container">
+    <div class="loading">Loading tasks...</div>
+  </div>
+</div>
+
+<script>
+  const API = '/api';
+  let token = null;
+
+  async function doLogin() {
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const errEl    = document.getElementById('login-error');
+    errEl.style.display = 'none';
+
+    try {
+      const res  = await fetch(`${API}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Login failed');
+
+      token = data.token;
+      const user = data.user;
+
+      if (user.role !== 'staff') {
+        throw new Error('This portal is for staff only. Use the Admin page.');
+      }
+
+      document.getElementById('user-name-display').textContent = user.name;
+      document.getElementById('dept-badge').textContent = '📂 ' + user.department;
+      document.getElementById('user-badge').style.display = 'flex';
+      document.getElementById('logout-btn').style.display  = 'block';
+      document.getElementById('login-screen').style.display    = 'none';
+      document.getElementById('dashboard-screen').style.display = 'block';
+      loadTasks();
+    } catch (e) {
+      errEl.textContent = e.message;
+      errEl.style.display = 'block';
+    }
+  }
+
+  function logout() {
+    token = null;
+    document.getElementById('login-screen').style.display    = 'flex';
+    document.getElementById('dashboard-screen').style.display = 'none';
+    document.getElementById('user-badge').style.display = 'none';
+    document.getElementById('logout-btn').style.display  = 'none';
+    document.getElementById('email').value = '';
+    document.getElementById('password').value = '';
+  }
+
+  async function loadTasks() {
+    const container = document.getElementById('tasks-container');
+    container.innerHTML = '<div class="loading">⏳ Fetching tasks...</div>';
+
+    try {
+      const res  = await fetch(`${API}/staff/tasks`, { headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json();
+
+      if (!data.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">✅</div>
+            <h3>All Clear!</h3>
+            <p>No pending complaints assigned to your department right now.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = '<div class="complaint-grid" id="complaint-grid"></div>';
+      const grid = document.getElementById('complaint-grid');
+
+      data.forEach(c => grid.appendChild(buildCard(c)));
+    } catch (e) {
+      container.innerHTML = `<p style="color:var(--danger);padding:2rem">Error: ${e.message}</p>`;
+    }
+  }
+
+  function buildCard(c) {
+    const el = document.createElement('div');
+    el.className = `complaint-card priority-${c.priority}`;
+    el.id = `card-${c.id}`;
+
+    const statusMap = { Pending:'badge-pending', Assigned:'badge-assigned', 'In Progress':'badge-progress', Resolved:'badge-resolved' };
+    const priMap    = { High:'badge-high', Medium:'badge-medium', Low:'badge-low' };
+
+    const date = c.created_at ? new Date(c.created_at).toLocaleString('en-IN', {dateStyle:'medium', timeStyle:'short'}) : '—';
+
+    const actionsHtml = c.status === 'Assigned'
+      ? `<button class="action-btn btn-acknowledge" onclick="acknowledge(${c.id})">✓ Acknowledge</button>
+         <button class="action-btn btn-resolve" onclick="toggleResolve(${c.id})">🔧 Resolve</button>`
+      : c.status === 'In Progress'
+      ? `<button class="action-btn btn-resolve" onclick="toggleResolve(${c.id})">🔧 Mark Resolved</button>`
+      : '';
+
+    el.innerHTML = `
+      <div class="card-top">
+        <span class="crn">${c.complaint_id}</span>
+        <span class="badge ${priMap[c.priority]}">${c.priority} Priority</span>
+        <span class="badge ${statusMap[c.status]}">${c.status}</span>
+      </div>
+      <div class="complaint-text">${c.text}</div>
+      <div class="card-meta">
+        ${c.train_number ? `🚂 Train ${c.train_number}` : ''}
+        ${c.coach_number ? `· Coach ${c.coach_number}` : ''}
+        ${c.pnr ? `· PNR ${c.pnr}` : ''}
+        · 🕐 ${date}
+      </div>
+      <div class="card-actions">
+        ${actionsHtml}
+      </div>
+      <div class="resolve-form" id="resolve-${c.id}">
+        <textarea placeholder="Enter resolution details..." id="note-${c.id}"></textarea>
+        <button class="resolve-submit" onclick="resolve(${c.id})">✓ Submit Resolution</button>
+      </div>
+    `;
+
+    return el;
+  }
+
+  function toggleResolve(id) {
+    const f = document.getElementById(`resolve-${id}`);
+    f.style.display = f.style.display === 'block' ? 'none' : 'block';
+  }
+
+  async function acknowledge(id) {
+    await fetch(`${API}/staff/tasks/${id}/acknowledge`, {
+      method: 'PATCH', headers: { Authorization: `Bearer ${token}` }
+    });
+    loadTasks();
+  }
+
+  async function resolve(id) {
+    const note = document.getElementById(`note-${id}`).value.trim();
+    if (!note) return alert('Please enter a resolution note.');
+
+    await fetch(`${API}/staff/tasks/${id}/resolve`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note }),
+    });
+    loadTasks();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rail Madad AI — Admin Analytics Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --rail-blue: #1a2744;
+    --rail-orange: #f97316;
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel2: #263347;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: rgba(255,255,255,0.08);
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo-icon { width: 36px; height: 36px; background: var(--rail-orange); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .logo-text { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--text); }
+  .logo-text span { color: var(--rail-orange); }
+
+  /* LOGIN */
+  #login-screen {
+    min-height: calc(100vh - 64px);
+    display: flex; align-items: center; justify-content: center; padding: 2rem;
+  }
+
+  .login-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    width: 100%; max-width: 420px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+  }
+
+  .login-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, rgba(249,115,22,0.2), rgba(249,115,22,0.1));
+    border: 1px solid rgba(249,115,22,0.3);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin-bottom: 1.5rem;
+  }
+
+  .login-card h2 { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; margin-bottom: 0.4rem; }
+  .login-card p  { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.8rem; }
+
+  .form-group { margin-bottom: 1.2rem; }
+
+  label { display: block; font-size: 0.87rem; font-weight: 500; margin-bottom: 0.4rem; color: var(--muted); }
+
+  input {
+    width: 100%; padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+    background: var(--panel2); color: var(--text);
+    outline: none; transition: border-color 0.2s;
+  }
+
+  input:focus { border-color: var(--rail-orange); box-shadow: 0 0 0 3px rgba(249,115,22,0.12); }
+
+  .btn-admin {
+    width: 100%; padding: 0.8rem; border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg, var(--rail-orange), #ea580c);
+    color: #fff; box-shadow: 0 4px 14px rgba(249,115,22,0.3);
+  }
+
+  .btn-admin:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(249,115,22,0.4); }
+
+  .error-msg {
+    background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5;
+    padding: 0.7rem 1rem; border-radius: 8px; font-size: 0.88rem; margin-bottom: 1rem; display: none;
+  }
+
+  .demo-creds {
+    margin-top: 1.2rem; background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem; font-size: 0.82rem; color: var(--muted);
+  }
+
+  .demo-creds code { background: rgba(255,255,255,0.1); padding: 0.1rem 0.4rem; border-radius: 4px; color: var(--rail-orange); }
+
+  /* DASHBOARD */
+  #dashboard-screen { display: none; }
+
+  .dash-wrapper { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+  .dash-top {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
+  }
+
+  .dash-title { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; }
+  .dash-sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+
+  .controls { display: flex; align-items: center; gap: 0.75rem; }
+
+  .filter-select {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    padding: 0.5rem 1rem; border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; cursor: pointer; outline: none;
+  }
+
+  .refresh-btn {
+    background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; font-weight: 500; transition: all 0.2s;
+  }
+
+  .refresh-btn:hover { border-color: var(--rail-orange); color: var(--rail-orange); }
+
+  .logout-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer; font-size: 0.85rem;
+    font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  }
+
+  .logout-btn:hover { color: var(--text); border-color: var(--muted); }
+
+  /* KPI GRID */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+
+  .kpi-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.25rem 1.5rem; transition: transform 0.2s;
+  }
+
+  .kpi-card:hover { transform: translateY(-2px); }
+
+  .kpi-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.5rem; }
+
+  .kpi-value { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800; line-height: 1; }
+
+  .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem; }
+
+  .kpi-total    .kpi-value { color: var(--text); }
+  .kpi-pending  .kpi-value { color: var(--warning); }
+  .kpi-progress .kpi-value { color: var(--info); }
+  .kpi-resolved .kpi-value { color: var(--success); }
+  .kpi-avgtime  .kpi-value { color: var(--rail-orange); }
+
+  .kpi-card .icon { font-size: 1.4rem; margin-bottom: 0.5rem; }
+
+  /* CHARTS ROW */
+  .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+
+  @media(max-width: 900px) { .charts-row { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.5rem;
+  }
+
+  .chart-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 1rem; }
+
+  .chart-container { position: relative; height: 260px; }
+
+  /* HOTSPOTS TABLE */
+  .table-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.5rem; margin-bottom: 2rem;
+  }
+
+  .table-title {
+    font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+    margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    text-align: left; padding: 0.75rem 1rem;
+    font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--muted); border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+  tbody td { padding: 0.75rem 1rem; font-size: 0.88rem; border-bottom: 1px solid var(--border); }
+
+  .freq-bar-wrap { display: flex; align-items: center; gap: 10px; }
+
+  .freq-bar-bg { flex: 1; height: 6px; background: rgba(255,255,255,0.07); border-radius: 3px; }
+
+  .freq-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--rail-orange), #fb923c); }
+
+  .cat-chip {
+    display: inline-block; padding: 0.2rem 0.6rem; border-radius: 6px;
+    font-size: 0.78rem; font-weight: 600;
+  }
+
+  .cat-Cleaning        { background: rgba(16,185,129,0.15); color: #34d399; }
+  .cat-Electrical      { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .cat-Security        { background: rgba(239,68,68,0.15);  color: #f87171; }
+  .cat-Staff-Behavior  { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .cat-Amenities       { background: rgba(168,85,247,0.15); color: #c084fc; }
+
+  /* RECENT COMPLAINTS TABLE */
+  .status-Pending   { background: rgba(250,204,21,0.15);  color: #fbbf24; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
+  .status-Assigned  { background: rgba(59,130,246,0.15);  color: #60a5fa; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
+  .status-In.Progress{ background: rgba(249,115,22,0.15); color: #fb923c; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
+  .status-Resolved  { background: rgba(16,185,129,0.15);  color: #34d399; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
+
+  .priority-High   { color: #f87171; font-weight: 700; }
+  .priority-Medium { color: #fbbf24; font-weight: 700; }
+  .priority-Low    { color: #34d399; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="/" class="logo">
+    <div class="logo-icon">🚂</div>
+    <div class="logo-text">Rail<span>Madad</span> AI</div>
+  </a>
+  <div id="header-actions" style="display:flex;align-items:center;gap:0.75rem">
+    <span id="admin-badge" style="display:none;background:rgba(249,115,22,0.15);border:1px solid rgba(249,115,22,0.3);color:var(--rail-orange);padding:0.35rem 0.9rem;border-radius:99px;font-size:0.85rem;font-weight:600">🛡 Admin</span>
+    <button class="logout-btn" id="logout-btn" style="display:none" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-icon">🛡</div>
+    <h2>Admin Login</h2>
+    <p>Access the full analytics and management dashboard</p>
+
+    <div class="error-msg" id="login-error"></div>
+
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="text" id="email" placeholder="admin@railmadad.in" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+
+    <button class="btn-admin" onclick="doLogin()">Access Dashboard</button>
+
+    <div class="demo-creds">
+      <strong style="display:block;margin-bottom:0.4rem">🔑 Demo Admin Credentials</strong>
+      Email: <code>admin@railmadad.in</code> &nbsp; Password: <code>admin123</code>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard-screen">
+  <div class="dash-wrapper">
+    <div class="dash-top">
+      <div>
+        <div class="dash-title">Analytics Dashboard</div>
+        <div class="dash-sub">Real-time complaint intelligence for Rail Madad</div>
+      </div>
+      <div class="controls">
+        <select class="filter-select" id="days-filter" onchange="loadStats()">
+          <option value="7">Last 7 Days</option>
+          <option value="14" selected>Last 14 Days</option>
+          <option value="30">Last 30 Days</option>
+        </select>
+        <button class="refresh-btn" onclick="loadStats()">⟳ Refresh</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-total">
+        <div class="icon">📋</div>
+        <div class="kpi-label">Total Complaints</div>
+        <div class="kpi-value" id="kpi-total">—</div>
+        <div class="kpi-sub">in selected period</div>
+      </div>
+      <div class="kpi-card kpi-pending">
+        <div class="icon">⏳</div>
+        <div class="kpi-label">Pending / Assigned</div>
+        <div class="kpi-value" id="kpi-pending">—</div>
+        <div class="kpi-sub">awaiting action</div>
+      </div>
+      <div class="kpi-card kpi-progress">
+        <div class="icon">🔧</div>
+        <div class="kpi-label">In Progress</div>
+        <div class="kpi-value" id="kpi-progress">—</div>
+        <div class="kpi-sub">being resolved</div>
+      </div>
+      <div class="kpi-card kpi-resolved">
+        <div class="icon">✅</div>
+        <div class="kpi-label">Resolved</div>
+        <div class="kpi-value" id="kpi-resolved">—</div>
+        <div class="kpi-sub">complaints closed</div>
+      </div>
+      <div class="kpi-card kpi-avgtime">
+        <div class="icon">⚡</div>
+        <div class="kpi-label">Avg Resolution Time</div>
+        <div class="kpi-value" id="kpi-avgtime">—</div>
+        <div class="kpi-sub">hours per complaint</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">📈 Complaint Volume Trend</div>
+        <div class="chart-container">
+          <canvas id="trend-chart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">🥧 Category Distribution</div>
+        <div class="chart-container">
+          <canvas id="cat-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOTSPOTS -->
+    <div class="table-card">
+      <div class="table-title">🔥 Recurring Problem Hotspots</div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Train No.</th>
+            <th>Coach</th>
+            <th>Category</th>
+            <th>Complaints</th>
+          </tr>
+        </thead>
+        <tbody id="hotspot-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- RECENT COMPLAINTS TABLE -->
+    <div class="table-card">
+      <div class="table-title">📋 Recent Complaints</div>
+      <table>
+        <thead>
+          <tr>
+            <th>CRN</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="complaints-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = '/api';
+  let token = null;
+  let trendChart = null;
+  let catChart   = null;
+
+  async function doLogin() {
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const errEl    = document.getElementById('login-error');
+    errEl.style.display = 'none';
+
+    try {
+      const res  = await fetch(`${API}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Login failed');
+      if (data.user.role !== 'admin') throw new Error('This portal is for administrators only.');
+
+      token = data.token;
+      document.getElementById('admin-badge').style.display = 'inline';
+      document.getElementById('logout-btn').style.display  = 'block';
+      document.getElementById('login-screen').style.display    = 'none';
+      document.getElementById('dashboard-screen').style.display = 'block';
+      loadStats();
+    } catch (e) {
+      errEl.textContent = e.message;
+      errEl.style.display = 'block';
+    }
+  }
+
+  function logout() {
+    token = null;
+    document.getElementById('login-screen').style.display    = 'flex';
+    document.getElementById('dashboard-screen').style.display = 'none';
+    document.getElementById('admin-badge').style.display = 'none';
+    document.getElementById('logout-btn').style.display  = 'none';
+  }
+
+  async function loadStats() {
+    const days = document.getElementById('days-filter').value;
+    try {
+      const res  = await fetch(`${API}/admin/stats?days=${days}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      renderKPIs(data.kpis);
+      renderTrendChart(data.trend);
+      renderCatChart(data.category_distribution);
+      renderHotspots(data.hotspots);
+      renderComplaints(data.complaints);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function renderKPIs(kpis) {
+    document.getElementById('kpi-total').textContent    = kpis.total;
+    document.getElementById('kpi-pending').textContent  = kpis.pending;
+    document.getElementById('kpi-progress').textContent = kpis.in_progress;
+    document.getElementById('kpi-resolved').textContent = kpis.resolved;
+    document.getElementById('kpi-avgtime').textContent  = kpis.avg_resolution_hours + 'h';
+  }
+
+  function renderTrendChart(trend) {
+    const labels = Object.keys(trend).sort();
+    const values = labels.map(l => trend[l]);
+
+    if (trendChart) trendChart.destroy();
+    const ctx = document.getElementById('trend-chart').getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, 0, 260);
+    grad.addColorStop(0, 'rgba(249,115,22,0.4)');
+    grad.addColorStop(1, 'rgba(249,115,22,0)');
+
+    trendChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Complaints',
+          data: values,
+          borderColor: '#f97316',
+          backgroundColor: grad,
+          borderWidth: 2.5,
+          pointBackgroundColor: '#f97316',
+          pointRadius: 4,
+          tension: 0.4,
+          fill: true,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          y: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true },
+        }
+      }
+    });
+  }
+
+  function renderCatChart(dist) {
+    const labels = Object.keys(dist);
+    const values = labels.map(l => dist[l]);
+    const colors = ['#10b981','#3b82f6','#ef4444','#f59e0b','#8b5cf6'];
+
+    if (catChart) catChart.destroy();
+    const ctx = document.getElementById('cat-chart').getContext('2d');
+
+    catChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels,
+        datasets: [{ data: values, backgroundColor: colors, borderWidth: 2, borderColor: '#1e293b' }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 }, padding: 12 } }
+        },
+        cutout: '65%',
+      }
+    });
+  }
+
+  function renderHotspots(hotspots) {
+    const tbody = document.getElementById('hotspot-tbody');
+    const max = hotspots.length ? hotspots[0].frequency : 1;
+
+    if (!hotspots.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:2rem">No hotspot data in this period.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = hotspots.map((h, i) => {
+      const pct = (h.frequency / max) * 100;
+      const catKey = (h.category || 'Unknown').replace(' ', '-');
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td style="font-weight:600">🚂 ${h.train || '—'}</td>
+          <td>${h.coach || '—'}</td>
+          <td><span class="cat-chip cat-${catKey}">${h.category || 'Unknown'}</span></td>
+          <td>
+            <div class="freq-bar-wrap">
+              <span style="font-family:'Syne',sans-serif;font-weight:700;min-width:24px">${h.frequency}</span>
+              <div class="freq-bar-bg"><div class="freq-bar-fill" style="width:${pct}%"></div></div>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderComplaints(complaints) {
+    const tbody = document.getElementById('complaints-tbody');
+
+    if (!complaints.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:2rem">No complaints in this period.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = complaints.map(c => {
+      const date  = c.created_at ? new Date(c.created_at).toLocaleDateString('en-IN') : '—';
+      const text  = c.text.length > 60 ? c.text.slice(0, 60) + '…' : c.text;
+      const catKey = (c.category || 'Unknown').replace(' ', '-');
+      return `
+        <tr>
+          <td style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.8rem">${c.complaint_id}</td>
+          <td style="max-width:260px">${text}</td>
+          <td><span class="cat-chip cat-${catKey}">${c.category || '—'}</span></td>
+          <td class="priority-${c.priority}">${c.priority || '—'}</td>
+          <td><span class="status-${c.status}">${c.status}</span></td>
+          <td style="color:var(--muted)">${date}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+</script>
+</body>
+</html>

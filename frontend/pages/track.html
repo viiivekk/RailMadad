@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rail Madad AI — Track Complaint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root { --rail-blue:#1a2744; --rail-orange:#f97316; --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+  header { background:var(--rail-blue); padding:0 2rem; display:flex; align-items:center; justify-content:space-between; height:64px; box-shadow:0 2px 16px rgba(0,0,0,0.25); }
+  .logo { display:flex; align-items:center; gap:12px; text-decoration:none; }
+  .logo-icon { width:36px; height:36px; background:var(--rail-orange); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; }
+  .logo-text { font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem; color:#fff; }
+  .logo-text span { color:var(--rail-orange); }
+  nav a { color:rgba(255,255,255,0.7); text-decoration:none; padding:0.4rem 0.9rem; border-radius:6px; font-size:0.88rem; font-weight:500; }
+  nav a:hover { color:#fff; background:rgba(255,255,255,0.1); }
+
+  .hero { background:linear-gradient(135deg,var(--rail-blue),#243a6e); padding:4rem 2rem 3rem; text-align:center; }
+  .hero h1 { font-family:'Syne',sans-serif; font-size:2.2rem; font-weight:800; color:#fff; margin-bottom:0.5rem; }
+  .hero p { color:rgba(255,255,255,0.65); font-size:1rem; }
+
+  main { max-width:700px; margin:-1.5rem auto 4rem; padding:0 1.5rem; }
+
+  .card { background:var(--card); border-radius:16px; box-shadow:0 4px 32px rgba(0,0,0,0.08); padding:2rem; }
+
+  .track-row { display:flex; gap:0.75rem; margin-bottom:1.5rem; }
+  .track-row input { flex:1; padding:0.75rem 1rem; border:1.5px solid var(--border); border-radius:10px; font-family:'DM Sans',sans-serif; font-size:0.95rem; outline:none; }
+  .track-row input:focus { border-color:var(--rail-orange); }
+  .track-btn { padding:0.75rem 1.5rem; background:linear-gradient(135deg,#f97316,#ea580c); color:#fff; border:none; border-radius:10px; font-family:'DM Sans',sans-serif; font-weight:600; cursor:pointer; }
+
+  #result { display:none; }
+
+  .result-card { border:1.5px solid var(--border); border-radius:12px; padding:1.5rem; }
+
+  .status-timeline { display:flex; align-items:center; gap:0; margin:1.5rem 0; }
+  .step { flex:1; text-align:center; position:relative; }
+  .step::before { content:''; position:absolute; top:16px; right:0; width:100%; height:2px; background:var(--border); z-index:0; }
+  .step:last-child::before { display:none; }
+  .step-dot { width:32px; height:32px; border-radius:50%; background:var(--border); display:flex; align-items:center; justify-content:center; margin:0 auto 8px; font-size:0.9rem; z-index:1; position:relative; }
+  .step.done .step-dot { background:linear-gradient(135deg,#10b981,#059669); }
+  .step.active .step-dot { background:linear-gradient(135deg,var(--rail-orange),#ea580c); box-shadow:0 0 0 4px rgba(249,115,22,0.2); }
+  .step-label { font-size:0.75rem; color:var(--muted); font-weight:500; }
+  .step.done .step-label, .step.active .step-label { color:var(--text); }
+
+  .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .info-item .lbl { font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; }
+  .info-item .val { font-size:0.95rem; font-weight:500; }
+
+  .badge { display:inline-block; padding:0.25rem 0.75rem; border-radius:99px; font-size:0.82rem; font-weight:600; }
+  .badge-high { background:#fee2e2; color:#991b1b; }
+  .badge-medium { background:#fef3c7; color:#92400e; }
+  .badge-low { background:#d1fae5; color:#065f46; }
+
+  .error-msg { background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:0.7rem 1rem; border-radius:8px; font-size:0.88rem; display:none; }
+</style>
+</head>
+<body>
+<header>
+  <a href="/" class="logo">
+    <div class="logo-icon">🚂</div>
+    <div class="logo-text">Rail<span>Madad</span> AI</div>
+  </a>
+  <nav>
+    <a href="/">Report</a>
+    <a href="/track">Track</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Track Your Complaint</h1>
+  <p>Enter your Complaint Reference Number to get the latest status</p>
+</section>
+
+<main>
+  <div class="card">
+    <div class="track-row">
+      <input type="text" id="crn-input" placeholder="Enter CRN (e.g. CRN3F8A1B2C)" style="text-transform:uppercase">
+      <button class="track-btn" onclick="track()">Track →</button>
+    </div>
+
+    <div class="error-msg" id="error-msg"></div>
+
+    <div id="result">
+      <div class="result-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap">
+          <span id="r-id" style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800"></span>
+          <span id="r-category" style="background:#f0f9ff;color:#0369a1;padding:0.25rem 0.7rem;border-radius:99px;font-size:0.82rem;font-weight:600"></span>
+          <span id="r-priority" class="badge"></span>
+        </div>
+
+        <!-- Timeline -->
+        <div class="status-timeline" id="timeline">
+          <div class="step" id="step-submitted"><div class="step-dot">📝</div><div class="step-label">Submitted</div></div>
+          <div class="step" id="step-assigned"><div class="step-dot">🤖</div><div class="step-label">AI Triaged</div></div>
+          <div class="step" id="step-progress"><div class="step-dot">🔧</div><div class="step-label">In Progress</div></div>
+          <div class="step" id="step-resolved"><div class="step-dot">✓</div><div class="step-label">Resolved</div></div>
+        </div>
+
+        <p id="r-text" style="line-height:1.7;margin-bottom:1.5rem;color:#374151"></p>
+
+        <div class="info-grid">
+          <div class="info-item"><div class="lbl">Train Number</div><div class="val" id="r-train">—</div></div>
+          <div class="info-item"><div class="lbl">Coach Number</div><div class="val" id="r-coach">—</div></div>
+          <div class="info-item"><div class="lbl">Filed On</div><div class="val" id="r-date">—</div></div>
+          <div class="info-item"><div class="lbl">Status</div><div class="val" id="r-status">—</div></div>
+        </div>
+
+        <div id="r-resolution-wrap" style="display:none;margin-top:1.5rem">
+          <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:1rem">
+            <strong style="color:#166534">✓ Resolution Note</strong>
+            <p id="r-resolution" style="color:#374151;margin-top:4px;font-size:0.92rem"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  async function track() {
+    const crn   = document.getElementById('crn-input').value.trim().toUpperCase();
+    const errEl = document.getElementById('error-msg');
+    errEl.style.display = 'none';
+    document.getElementById('result').style.display = 'none';
+
+    if (!crn) { errEl.textContent = 'Please enter a CRN.'; errEl.style.display='block'; return; }
+
+    try {
+      const res  = await fetch(`/api/complaint/${crn}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Not found');
+      render(data);
+    } catch(e) {
+      errEl.textContent = '❌ ' + e.message;
+      errEl.style.display = 'block';
+    }
+  }
+
+  function render(c) {
+    document.getElementById('r-id').textContent       = c.complaint_id;
+    document.getElementById('r-category').textContent = '📂 ' + (c.category || 'Processing');
+    document.getElementById('r-text').textContent     = c.text;
+    document.getElementById('r-train').textContent    = c.train_number || '—';
+    document.getElementById('r-coach').textContent    = c.coach_number || '—';
+    document.getElementById('r-status').textContent   = c.status;
+    document.getElementById('r-date').textContent     = c.created_at ? new Date(c.created_at).toLocaleString('en-IN') : '—';
+
+    const priEl = document.getElementById('r-priority');
+    priEl.textContent = (c.priority || '') + ' Priority';
+    priEl.className = 'badge badge-' + (c.priority || 'low').toLowerCase();
+
+    // Timeline steps
+    const steps = ['submitted','assigned','progress','resolved'];
+    const statusMap = { Pending:1, Assigned:2, 'In Progress':3, Resolved:4 };
+    const cur = statusMap[c.status] || 1;
+
+    steps.forEach((s, i) => {
+      const el = document.getElementById(`step-${s}`);
+      el.className = 'step';
+      if (i + 1 < cur) el.classList.add('done');
+      if (i + 1 === cur) el.classList.add('active');
+    });
+
+    const resWrap = document.getElementById('r-resolution-wrap');
+    if (c.resolution_note) {
+      document.getElementById('r-resolution').textContent = c.resolution_note;
+      resWrap.style.display = 'block';
+    } else {
+      resWrap.style.display = 'none';
+    }
+
+    document.getElementById('result').style.display = 'block';
+  }
+
+  // Auto-track if CRN in URL
+  const params = new URLSearchParams(location.search);
+  if (params.get('crn')) {
+    document.getElementById('crn-input').value = params.get('crn');
+    track();
+  }
+</script>
+</body>
+</html>
